@@ -3,11 +3,10 @@ import cn from 'classnames';
 import React, { useMemo, useState } from 'react';
 import { Person } from '../types/Person';
 
-import { peopleFromServer } from '../data/people';
-
 type Props = {
   onSelected: (person: Person | null) => void;
   delay?: number;
+  people: Person[];
 };
 
 function debounce<T extends unknown[]>(
@@ -25,7 +24,11 @@ function debounce<T extends unknown[]>(
   };
 }
 
-export const Autocomplete: React.FC<Props> = ({ onSelected, delay = 300 }) => {
+export const Autocomplete: React.FC<Props> = ({
+  onSelected,
+  delay = 300,
+  people,
+}) => {
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
   const [searchValue, setSearchValue] = React.useState('');
   const [appliedSearchValue, setAppliedSearchValue] = React.useState('');
@@ -50,13 +53,13 @@ export const Autocomplete: React.FC<Props> = ({ onSelected, delay = 300 }) => {
 
   const showedSuggestions = useMemo(() => {
     if (!appliedSearchValue) {
-      return peopleFromServer;
+      return people;
     }
 
-    return peopleFromServer.filter(person =>
+    return people.filter(person =>
       person.name.toLowerCase().includes(appliedSearchValue.toLowerCase()),
     );
-  }, [appliedSearchValue]);
+  }, [appliedSearchValue, people]);
 
   return (
     <>
