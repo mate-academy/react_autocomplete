@@ -1,5 +1,5 @@
 import { Person } from './types/Person';
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 interface Props {
   people: Person[];
   delay?: number;
@@ -22,14 +22,22 @@ const Autocomplete = (props: Props) => {
     };
   }, [query, delay]);
 
-  const filteredPeople = people.filter(person => {
-    return person.name.includes(debouncedQuery);
-  });
+  const filteredPeople = useMemo(() => {
+    if (debouncedQuery.trim() === '') {
+      return people;
+    }
+
+    return people.filter(person => {
+      return person.name.includes(debouncedQuery.trim());
+    });
+  }, [people, debouncedQuery]);
 
   return (
     <div className={`dropdown ${isOpen ? 'is-active' : ''}`}>
       <div className="dropdown-trigger">
         <input
+          type="text"
+          className="input"
           placeholder="Enter a part of the name"
           data-cy="search-input"
           value={query}
