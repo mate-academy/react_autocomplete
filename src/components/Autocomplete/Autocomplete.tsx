@@ -34,7 +34,7 @@ export const Autocomplete = ({ people, delay = 300, onSelected }: Props) => {
     timerID.current = window.setTimeout(() => {
       const normalized = newQuery.trim().toLowerCase();
 
-      if (normalized) {
+      if (newQuery === '' || normalized) {
         setNormalizedQuery(normalized);
       }
     }, delay);
