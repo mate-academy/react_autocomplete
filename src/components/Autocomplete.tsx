@@ -40,8 +40,14 @@ export const Autocomplete: React.FC<Props> = ({
   }, []);
 
   const searchedPeopleList = useMemo(() => {
+    const normalizedInput = appliedInput.trim().toLowerCase();
+
+    if (normalizedInput === '') {
+      return people;
+    }
+
     return people.filter(person =>
-      person.name.toLowerCase().includes(appliedInput.trim().toLowerCase()),
+      person.name.toLowerCase().includes(normalizedInput),
     );
   }, [appliedInput, people]);
 
