@@ -51,10 +51,6 @@ export const App: React.FC = () => {
     setIsDropdownOpen(false);
   };
 
-  // const handleSearchInputChange = (value: string) => {
-  //   setSearchValue(value);
-  // };
-
   useEffect(() => {
     setShowedSuggestions(
       peopleFromServer.filter(person =>
