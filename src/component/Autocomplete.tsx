@@ -20,16 +20,16 @@ export const Autocomplete: React.FC<Props> = ({
   const timerId = useRef<number>(0);
 
   const filteredPeople = useMemo(() => {
-    if (!query.trim()) {
+    const normalizedQuery = appliedQuery.trim().toLowerCase();
+
+    if (!normalizedQuery) {
       return people;
     }
-
-    const normalizedQuery = appliedQuery.trim().toLowerCase();
 
     return people.filter(person =>
       person.name.trim().toLowerCase().includes(normalizedQuery),
     );
-  }, [people, appliedQuery, query]);
+  }, [people, appliedQuery]);
 
   const handleQueryChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     const { value } = event.target;
