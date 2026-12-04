@@ -8,31 +8,30 @@ type Props = {
   onSelected: (person: Person | null) => void;
 };
 
-type HandlFocus = () => void;
-type HndlChange = (event: React.ChangeEvent<HTMLInputElement>) => void;
+type HandleFocus = () => void;
+type HadleChange = (event: React.ChangeEvent<HTMLInputElement>) => void;
 type HandleSelect = (person: Person) => void;
 
 export const Autocomplete: React.FC<Props> = React.memo(
   ({ people, delay = 300, onSelected }) => {
-
-    const handlFocus: HandlFocus = () => {
-      setIsOpen(true);
-    }
-
-    const handlChange: HndlChange = (event) => {
-      setQuery(event.target.value);
-      onSelected(null);
-    }
-
-    const handleSelect: HandleSelect = (person) => {
-      setQuery(person.name);
-      setIsOpen(false);
-      onSelected(person);
-    } 
-
     const [query, setQuery] = useState('');
     const [debouncedQuery, setDebouncedQuery] = useState('');
     const [isOpen, setIsOpen] = useState(false);
+
+    const handleFocus: HandleFocus = () => {
+      setIsOpen(true);
+    };
+
+    const handleChange: HadleChange = event => {
+      setQuery(event.target.value);
+      onSelected(null);
+    };
+
+    const handleSelect: HandleSelect = person => {
+      setQuery(person.name);
+      setIsOpen(false);
+      onSelected(person);
+    };
 
     const searchQuery = query.trim() === '' ? '' : debouncedQuery;
 
@@ -79,8 +78,8 @@ export const Autocomplete: React.FC<Props> = React.memo(
             className="input"
             data-cy="search-input"
             value={query}
-            onChange={handlChange}
-            onFocus={handlFocus}
+            onChange={handleChange}
+            onFocus={handleFocus}
           />
         </div>
 
@@ -93,7 +92,9 @@ export const Autocomplete: React.FC<Props> = React.memo(
                     className="dropdown-item"
                     data-cy="suggestion-item"
                     key={man.slug}
-                    onClick={() => {handleSelect(man)}}
+                    onClick={() => {
+                      handleSelect(man);
+                    }}
                   >
                     <p className="has-text-link">{man.name}</p>
                   </div>
