@@ -24,7 +24,7 @@ export const Autocomplete: React.FC<Props> = ({
   }, []);
 
   const filteredPeople = useMemo(() => {
-    const normalizedQuery = appliedQuery.trim().toLowerCase();
+    const normalizedQuery = appliedQuery.toLowerCase();
 
     return people.filter(person =>
       person.name.toLowerCase().includes(normalizedQuery),
@@ -41,7 +41,14 @@ export const Autocomplete: React.FC<Props> = ({
     window.clearTimeout(timerId.current);
 
     timerId.current = window.setTimeout(() => {
-      setAppliedQuery(newQuery);
+      const trimmedQuery = newQuery.trim();
+
+      // don't filter again if the user entered spaces only
+      if (!trimmedQuery && newQuery) {
+        return;
+      }
+
+      setAppliedQuery(trimmedQuery);
     }, delay);
   };
 
@@ -54,7 +61,7 @@ export const Autocomplete: React.FC<Props> = ({
     onSelected(person);
   };
 
-  const isListVisible = isOpen && query === appliedQuery;
+  const isListVisible = isOpen && query.trim() === appliedQuery;
   const hasSuggestions = filteredPeople.length > 0;
 
   return (
