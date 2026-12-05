@@ -34,7 +34,15 @@ export const Autocomplete: React.FC<Props> = ({
   }, [applyQuery]);
 
   const filteredPeople = useMemo(() => {
+    if (appliedQuery === '') {
+      return people;
+    }
+
     const normalizedQuery = appliedQuery.trim().toLowerCase();
+
+    if (!normalizedQuery) {
+      return [];
+    }
 
     return people.filter(person =>
       person.name.toLowerCase().includes(normalizedQuery),
@@ -46,6 +54,13 @@ export const Autocomplete: React.FC<Props> = ({
 
     setQuery(value);
     onSelected(null);
+
+    if (value !== '' && value.trim() === '') {
+      applyQuery.cancel();
+
+      return;
+    }
+
     applyQuery(value);
   };
 
