@@ -1,3 +1,12 @@
 iframe {
   display: none;
 }
+
+button.dropdown-item {
+  display: block;
+  width: 100%;
+  border: none;
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+}
