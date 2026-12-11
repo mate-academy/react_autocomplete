@@ -1,73 +1,88 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import './App.scss';
 import { peopleFromServer } from './data/people';
+import { SelectTable } from './components/SelectTable';
+import classNames from 'classnames';
+import type { Person } from './types/Person';
 
-export const App: React.FC = () => {
-  const { name, born, died } = peopleFromServer[0];
+type Props = {
+  delay?: number;
+};
+
+export const App: React.FC<Props> = ({ delay = 300 }) => {
+  const [choosedUser, setChoosedUser] = useState<Person | null>(null);
+  const [query, setQuery] = useState('');
+  const [isFocus, setIsFocus] = useState(false);
+  const [relayFiltredList, setRelayFiltredList] = useState(peopleFromServer);
+
+  const suggestionMessage = relayFiltredList.length < 1;
+
+  function filtredUsers(inputValue: string) {
+    const normalizedQuery = inputValue.toLowerCase();
+    const result = peopleFromServer.filter(user =>
+      user.name.toLowerCase().includes(normalizedQuery),
+    );
+
+    return result;
+  }
+
+  useEffect(() => {
+    const timerId = setTimeout(() => {
+      setRelayFiltredList(filtredUsers(query));
+    }, delay);
+
+    return () => {
+      window.clearTimeout(timerId);
+    };
+  }, [query]);
 
   return (
     <div className="container">
       <main className="section is-flex is-flex-direction-column">
-        <h1 className="title" data-cy="title">
-          {`${name} (${born} - ${died})`}
-        </h1>
+        {choosedUser ? (
+          <h1 className="title" data-cy="title">
+            {choosedUser.name} ({choosedUser.born} - {choosedUser.died})
+          </h1>
+        ) : (
+          <h1 className="title" data-cy="title">
+            {'No selected person'}
+          </h1>
+        )}
 
-        <div className="dropdown is-active">
-          <div className="dropdown-trigger">
-            <input
-              type="text"
-              placeholder="Enter a part of the name"
-              className="input"
-              data-cy="search-input"
-            />
-          </div>
-
-          <div className="dropdown-menu" role="menu" data-cy="suggestions-list">
-            <div className="dropdown-content">
-              <div className="dropdown-item" data-cy="suggestion-item">
-                <p className="has-text-link">Pieter Haverbeke</p>
-              </div>
-
-              <div className="dropdown-item" data-cy="suggestion-item">
-                <p className="has-text-link">Pieter Bernard Haverbeke</p>
-              </div>
-
-              <div className="dropdown-item" data-cy="suggestion-item">
-                <p className="has-text-link">Pieter Antone Haverbeke</p>
-              </div>
-
-              <div className="dropdown-item" data-cy="suggestion-item">
-                <p className="has-text-danger">Elisabeth Haverbeke</p>
-              </div>
-
-              <div className="dropdown-item" data-cy="suggestion-item">
-                <p className="has-text-link">Pieter de Decker</p>
-              </div>
-
-              <div className="dropdown-item" data-cy="suggestion-item">
-                <p className="has-text-danger">Petronella de Decker</p>
-              </div>
-
-              <div className="dropdown-item" data-cy="suggestion-item">
-                <p className="has-text-danger">Elisabeth Hercke</p>
-              </div>
-            </div>
-          </div>
+        <div className={classNames('dropdown', { 'is-active': isFocus })}>
+          <SelectTable
+            people={relayFiltredList}
+            value={query}
+            onChange={newQuery => {
+              setQuery(newQuery);
+              setChoosedUser(null);
+            }}
+            onClick={newChoosedUser => {
+              setChoosedUser(newChoosedUser);
+              setQuery(newChoosedUser.name);
+              setIsFocus(false);
+            }}
+            onFocus={active => {
+              setIsFocus(active);
+            }}
+          />
         </div>
 
-        <div
-          className="
+        {suggestionMessage && (
+          <div
+            className="
             notification
             is-danger
             is-light
             mt-3
             is-align-self-flex-start
           "
-          role="alert"
-          data-cy="no-suggestions-message"
-        >
-          <p className="has-text-danger">No matching suggestions</p>
-        </div>
+            role="alert"
+            data-cy="no-suggestions-message"
+          >
+            <p className="has-text-danger">No matching suggestions</p>
+          </div>
+        )}
       </main>
     </div>
   );
