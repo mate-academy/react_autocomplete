@@ -15,10 +15,13 @@ export const App: React.FC<Props> = ({ delay = 300 }) => {
   const [isFocus, setIsFocus] = useState(false);
   const [relayFiltredList, setRelayFiltredList] = useState(peopleFromServer);
 
-  const suggestionMessage = relayFiltredList.length < 1;
-
   function filtredUsers(inputValue: string) {
-    const normalizedQuery = inputValue.toLowerCase();
+    if (!inputValue.trim()) {
+      return peopleFromServer;
+    }
+
+    const normalizedQuery = inputValue.toLowerCase().trim();
+
     const result = peopleFromServer.filter(user =>
       user.name.toLowerCase().includes(normalizedQuery),
     );
@@ -34,7 +37,7 @@ export const App: React.FC<Props> = ({ delay = 300 }) => {
     return () => {
       window.clearTimeout(timerId);
     };
-  }, [query]);
+  }, [query, delay]);
 
   return (
     <div className="container">
@@ -57,7 +60,7 @@ export const App: React.FC<Props> = ({ delay = 300 }) => {
               setQuery(newQuery);
               setChoosedUser(null);
             }}
-            onClick={newChoosedUser => {
+            onSelected={newChoosedUser => {
               setChoosedUser(newChoosedUser);
               setQuery(newChoosedUser.name);
               setIsFocus(false);
@@ -67,22 +70,6 @@ export const App: React.FC<Props> = ({ delay = 300 }) => {
             }}
           />
         </div>
-
-        {suggestionMessage && (
-          <div
-            className="
-            notification
-            is-danger
-            is-light
-            mt-3
-            is-align-self-flex-start
-          "
-            role="alert"
-            data-cy="no-suggestions-message"
-          >
-            <p className="has-text-danger">No matching suggestions</p>
-          </div>
-        )}
       </main>
     </div>
   );

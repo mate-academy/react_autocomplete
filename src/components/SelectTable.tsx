@@ -6,7 +6,7 @@ type Props = {
   people: Person[];
   value: string;
   onChange: (newQuery: string) => void;
-  onClick: (newChoosedUser: Person) => void;
+  onSelected: (newChoosedUser: Person) => void;
   onFocus: (avtive: boolean) => void;
 };
 
@@ -14,7 +14,7 @@ export const SelectTable: React.FC<Props> = ({
   people,
   value,
   onChange,
-  onClick,
+  onSelected,
   onFocus,
 }) => {
   return (
@@ -34,17 +34,32 @@ export const SelectTable: React.FC<Props> = ({
       </div>
       <div className="dropdown-menu" role="menu" data-cy="suggestions-list">
         <div className="dropdown-content">
-          {people.map(user => {
-            return (
-              <Options
-                user={user}
-                key={user.slug}
-                onClick={newChoosedUser => {
-                  onClick(newChoosedUser);
-                }}
-              />
-            );
-          })}
+          {people.length === 0 ? 
+            <div
+              className="
+            notification
+            is-danger
+            is-light
+            mt-3
+            is-align-self-flex-start
+          "
+              role="alert"
+              data-cy="no-suggestions-message"
+            >
+              <p className="has-text-danger">No matching suggestions</p>
+            </div> 
+            :
+            people.map(user => {
+              return (
+                <Options
+                  user={user}
+                  key={user.slug}
+                  onSelected={newChoosedUser => {
+                    onSelected(newChoosedUser);
+                  }}
+                />
+              );
+            })}
         </div>
       </div>
     </>
