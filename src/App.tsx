@@ -7,9 +7,10 @@ import type { Person } from './types/Person';
 
 type Props = {
   delay?: number;
+  onSelected?: (user: Person) => void;
 };
 
-export const App: React.FC<Props> = ({ delay = 300 }) => {
+export const App: React.FC<Props> = ({ delay = 300, onSelected }) => {
   const [choosedUser, setChoosedUser] = useState<Person | null>(null);
   const [query, setQuery] = useState('');
   const [isFocus, setIsFocus] = useState(false);
@@ -62,6 +63,7 @@ export const App: React.FC<Props> = ({ delay = 300 }) => {
             }}
             onSelected={newChoosedUser => {
               setChoosedUser(newChoosedUser);
+              onSelected?.(newChoosedUser);
               setQuery(newChoosedUser.name);
               setIsFocus(false);
             }}

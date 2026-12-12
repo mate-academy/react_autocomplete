@@ -34,7 +34,7 @@ export const SelectTable: React.FC<Props> = ({
       </div>
       <div className="dropdown-menu" role="menu" data-cy="suggestions-list">
         <div className="dropdown-content">
-          {people.length === 0 ? 
+          {people.length === 0 ? (
             <div
               className="
             notification
@@ -47,8 +47,8 @@ export const SelectTable: React.FC<Props> = ({
               data-cy="no-suggestions-message"
             >
               <p className="has-text-danger">No matching suggestions</p>
-            </div> 
-            :
+            </div>
+          ) : (
             people.map(user => {
               return (
                 <Options
@@ -59,7 +59,8 @@ export const SelectTable: React.FC<Props> = ({
                   }}
                 />
               );
-            })}
+            })
+          )}
         </div>
       </div>
     </>
