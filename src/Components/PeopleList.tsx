@@ -3,9 +3,9 @@ import { Person } from '../types/Person';
 
 type Props = {
   people: Person[];
-  clickedElement: string;
+  clickedElement: Person | null;
   onMouseElement: string;
-  setClickedElement: (value: string) => void;
+  onSelected: (value: Person) => void;
   setOnMouseElement: (value: string) => void;
   setQueryText: (value: string) => void;
   setShowList: (value: boolean) => void;
@@ -15,7 +15,7 @@ export const PeopleList = ({
   people,
   clickedElement,
   onMouseElement,
-  setClickedElement,
+  onSelected,
   setOnMouseElement,
   setQueryText,
   setShowList,
@@ -28,16 +28,16 @@ export const PeopleList = ({
       {people.map(person => (
         <div
           className={classNames('dropdown-item', {
-            'has-background-info-light': clickedElement === person.slug,
+            'has-background-info-light': clickedElement?.slug === person.slug,
             'has-background-info': onMouseElement === person.slug,
           })}
           data-cy="suggestion-item"
           key={person.slug}
           onMouseEnter={() => setOnMouseElement(person.slug)}
           onClick={() => {
-            setClickedElement(person.slug);
             setQueryText(person.name);
             setShowList(false);
+            onSelected(person);
           }}
         >
           <p

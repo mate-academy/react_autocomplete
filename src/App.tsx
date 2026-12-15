@@ -1,26 +1,35 @@
-import React, { useCallback, useState } from 'react';
+import React, { useCallback, useMemo, useState } from 'react';
 import './App.scss';
 import { peopleFromServer } from './data/people';
 import { PeopleList } from './Components/PeopleList';
 import debounce from 'lodash.debounce';
 import classNames from 'classnames';
+import { Person } from './types/Person';
 
-export const App: React.FC = () => {
-  const originalPeople = [...peopleFromServer];
+type Props = {
+  delay?: number;
+};
+
+export const App: React.FC<Props> = ({ delay = 300 }: Props) => {
+  const originalPeople = useMemo(() => [...peopleFromServer], []);
 
   const [queryText, setQueryText] = useState('');
   const [query, setQuery] = useState('');
   const [focus, setFocus] = useState(false);
 
-  const [clickedElement, setClickedElement] = useState('');
+  const [clickedElement, setClickedElement] = useState<Person | null>(null);
   const [onMouseElement, setOnMouseElement] = useState('');
   const [showList, setShowList] = useState(true);
 
-  const filterPeople = originalPeople.filter(person =>
-    person.name.toLowerCase().includes(query.toLowerCase()),
-  );
+  const filterPeople = useMemo(() => {
+    const normalizedQuery = query.toLowerCase().trim();
 
-  const applyQuery = useCallback(debounce(setQuery, 300), []);
+    return originalPeople.filter(person =>
+      person.name.toLowerCase().includes(normalizedQuery),
+    );
+  }, [originalPeople, query]);
+
+  const applyQuery = useCallback(debounce(setQuery, delay), []);
 
   const handleChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     const value = event.target.value;
@@ -32,22 +41,22 @@ export const App: React.FC = () => {
     setShowList(true);
   };
 
-  const findPerson = (element: string) => {
-    const selectedPerson = originalPeople.find(
-      person => person.slug === element,
-    );
+  // const findPerson = (element: string) => {
+  //   const selectedPerson = originalPeople.find(
+  //     person => person.slug === element,
+  //   );
 
-    return selectedPerson;
-  };
+  //   return selectedPerson;
+  // };
 
-  const person = findPerson(clickedElement);
+  // const person = findPerson(clickedElement);
 
   return (
     <div className="container">
       <main className="section is-flex is-flex-direction-column">
         <h1 className="title" data-cy="title">
-          {person && queryText === person.name
-            ? `${person?.name} (${person?.born} - ${person?.died})`
+          {clickedElement && queryText === clickedElement.name
+            ? `${clickedElement?.name} (${clickedElement?.born} - ${clickedElement?.died})`
             : 'No selected person'}
         </h1>
 
@@ -80,7 +89,7 @@ export const App: React.FC = () => {
                 people={filterPeople}
                 clickedElement={clickedElement}
                 onMouseElement={onMouseElement}
-                setClickedElement={setClickedElement}
+                onSelected={setClickedElement}
                 setOnMouseElement={setOnMouseElement}
                 setQueryText={setQueryText}
                 setShowList={setShowList}
