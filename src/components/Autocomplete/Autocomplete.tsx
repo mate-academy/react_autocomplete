@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { Person } from '../../types/Person';
 
 type Props = {
@@ -16,11 +16,17 @@ export const Autocomplete: React.FC<Props> = ({
   const [isOpen, setIsOpen] = useState(false);
   const [appliedQuery, setAppliedQuery] = useState('');
 
-  const normalizedQuery = appliedQuery.trim().toLowerCase();
+  const filteredPeople = useMemo(() => {
+    const normalizedQuery = appliedQuery.trim().toLowerCase();
 
-  const filteredPeople = people.filter(person =>
-    person.name.toLowerCase().includes(normalizedQuery),
-  );
+    if (!normalizedQuery) {
+      return people;
+    }
+
+    return people.filter(person =>
+      person.name.toLowerCase().includes(normalizedQuery),
+    );
+  }, [people, appliedQuery]);
 
   const handleSelect = (person: Person) => {
     setQuery(person.name);
@@ -37,7 +43,7 @@ export const Autocomplete: React.FC<Props> = ({
 
   useEffect(() => {
     const timer = setTimeout(() => {
-      setAppliedQuery(prev => (prev !== query ? query : prev));
+      setAppliedQuery(prev => (prev.trim() !== query.trim() ? query : prev));
     }, delay);
 
     return () => {
