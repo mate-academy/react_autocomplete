@@ -1,55 +1,41 @@
 import React, { useCallback, useMemo, useState } from 'react';
 import './App.scss';
 import { peopleFromServer } from './data/people';
-import { PeopleList } from './Components/PeopleList';
 import debounce from 'lodash.debounce';
-import classNames from 'classnames';
 import { Person } from './types/Person';
+import { AutoComplete } from './Components/AutoComplete';
 
 type Props = {
   delay?: number;
+  onSelected?: (person: Person) => void;
 };
 
-export const App: React.FC<Props> = ({ delay = 300 }: Props) => {
+export const App: React.FC<Props> = ({ delay = 300, onSelected }: Props) => {
   const originalPeople = useMemo(() => [...peopleFromServer], []);
 
   const [queryText, setQueryText] = useState('');
   const [query, setQuery] = useState('');
-  const [focus, setFocus] = useState(false);
 
   const [clickedElement, setClickedElement] = useState<Person | null>(null);
-  const [onMouseElement, setOnMouseElement] = useState('');
-  const [showList, setShowList] = useState(true);
 
   const filterPeople = useMemo(() => {
-    const normalizedQuery = query.toLowerCase().trim();
-
     return originalPeople.filter(person =>
-      person.name.toLowerCase().includes(normalizedQuery),
+      person.name.toLowerCase().includes(query),
     );
   }, [originalPeople, query]);
 
   const applyQuery = useCallback(debounce(setQuery, delay), []);
 
-  const handleChange = (event: React.ChangeEvent<HTMLInputElement>) => {
-    const value = event.target.value;
+  const handleSelectPerson = useCallback(
+    (person: Person | null) => {
+      setClickedElement(person);
 
-    setQueryText(value);
-
-    applyQuery(value);
-
-    setShowList(true);
-  };
-
-  // const findPerson = (element: string) => {
-  //   const selectedPerson = originalPeople.find(
-  //     person => person.slug === element,
-  //   );
-
-  //   return selectedPerson;
-  // };
-
-  // const person = findPerson(clickedElement);
+      if (person) {
+        onSelected?.(person);
+      }
+    },
+    [onSelected],
+  );
 
   return (
     <div className="container">
@@ -59,44 +45,14 @@ export const App: React.FC<Props> = ({ delay = 300 }: Props) => {
             ? `${clickedElement?.name} (${clickedElement?.born} - ${clickedElement?.died})`
             : 'No selected person'}
         </h1>
-
-        <div className={classNames('dropdown', { 'is-active': focus })}>
-          <div className="dropdown-trigger">
-            <input
-              type="text"
-              placeholder="Enter a part of the name"
-              className="input"
-              data-cy="search-input"
-              value={queryText}
-              onChange={handleChange}
-              onFocus={() => setFocus(true)}
-              onBlur={() => {
-                setOnMouseElement('');
-                if (queryText.length === 0) {
-                  setFocus(false);
-                }
-              }}
-            />
-          </div>
-
-          {showList && (
-            <div
-              className="dropdown-menu"
-              role="menu"
-              data-cy="suggestions-list"
-            >
-              <PeopleList
-                people={filterPeople}
-                clickedElement={clickedElement}
-                onMouseElement={onMouseElement}
-                onSelected={setClickedElement}
-                setOnMouseElement={setOnMouseElement}
-                setQueryText={setQueryText}
-                setShowList={setShowList}
-              />
-            </div>
-          )}
-        </div>
+        <AutoComplete
+          queryText={queryText}
+          setQueryText={setQueryText}
+          clickedElement={clickedElement}
+          setClickedElement={handleSelectPerson}
+          filterPeople={filterPeople}
+          applyQuery={applyQuery}
+        />
 
         {filterPeople.length === 0 && (
           <div
