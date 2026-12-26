@@ -62,6 +62,8 @@ export const App: React.FC = () => {
                   key={person.name}
                   className="dropdown-item"
                   data-cy="suggestion-item"
+                  // onClick={() => setQuery(person.name)}
+                  onMouseDown={() => setQuery(person.name)}
                 >
                   <p className="has-text-link">{person.name}</p>
                 </div>
