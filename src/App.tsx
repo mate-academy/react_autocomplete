@@ -2,6 +2,7 @@ import React, { useEffect, useState, useMemo } from 'react';
 import './App.scss';
 import { peopleFromServer } from './data/people';
 import { Person } from './types/Person';
+import classNames from 'classnames';
 // import { Autocomplete } from './components/Autocomplete';
 
 function filterFunction(people: Person[], query: string): Person[] {
@@ -16,6 +17,7 @@ export const App: React.FC = () => {
   const { name, born, died } = peopleFromServer[0];
   const [query, setQuery] = useState('');
   const [delayQuery, setDelayQuery] = useState(query);
+  const [isFocus, setIsFocus] = useState(false);
 
   const filteredPeople = useMemo(
     () => filterFunction(peopleFromServer, delayQuery),
@@ -37,7 +39,7 @@ export const App: React.FC = () => {
           {`${name} (${born} - ${died})`}
         </h1>
 
-        <div className="dropdown is-active">
+        <div className={classNames('dropdown', { 'is-active': isFocus })}>
           <div className="dropdown-trigger">
             <input
               type="text"
@@ -46,6 +48,8 @@ export const App: React.FC = () => {
               data-cy="search-input"
               value={query}
               onChange={e => setQuery(e.target.value)}
+              onBlur={() => setIsFocus(false)}
+              onFocus={() => setIsFocus(true)}
             />
           </div>
 
@@ -66,7 +70,7 @@ export const App: React.FC = () => {
           </div>
         </div>
 
-        {!filteredPeople.length && (
+        {isFocus && !filteredPeople.length && (
           <div
             className="
               notification
