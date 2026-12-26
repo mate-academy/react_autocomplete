@@ -1,12 +1,10 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useMemo } from 'react';
 import './App.scss';
 import { peopleFromServer } from './data/people';
 import { Person } from './types/Person';
-// import { event } from 'cypress/types/jquery';
 // import { Autocomplete } from './components/Autocomplete';
 
 function filterFunction(people: Person[], query: string): Person[] {
-  // const normalizedQuery = query.toLowerCase();
   const normalizedQuery = query.trim().toLowerCase();
 
   return people.filter(person =>
@@ -19,9 +17,10 @@ export const App: React.FC = () => {
   const [query, setQuery] = useState('');
   const [delayQuery, setDelayQuery] = useState(query);
 
-  // const filteredPeople = filterFunction(peopleFromServer, query);
-  const filteredPeople = filterFunction(peopleFromServer, delayQuery);
-  // console.log(filteredPeople);     // тимчасово перевірити
+  const filteredPeople = useMemo(
+    () => filterFunction(peopleFromServer, delayQuery),
+    [delayQuery],
+  );
 
   useEffect(() => {
     const timer = setTimeout(() => {
