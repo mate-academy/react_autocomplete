@@ -32,7 +32,7 @@ export const Autocomplete: React.FC<Props> = ({
 
   useEffect(() => {
     const timer = setTimeout(() => {
-      setDelayQuery(query);
+      setDelayQuery(query.trim());
     }, delay);
 
     return () => clearTimeout(timer);
@@ -67,6 +67,8 @@ export const Autocomplete: React.FC<Props> = ({
                 onMouseDown={() => {
                   setQuery(person.name);
                   onSelected(person);
+
+                  setIsFocus(false);
                 }}
               >
                 <p className="has-text-link">{person.name}</p>
