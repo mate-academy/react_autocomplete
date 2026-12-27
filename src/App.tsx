@@ -40,7 +40,7 @@ export const App: React.FC = () => {
         <h1 className="title" data-cy="title">
           {selected
             ? `${selected.name} (${selected.born} - ${selected.died})`
-            : 'No matching suggestions'}
+            : 'No selected person'}
         </h1>
 
         <div className={classNames('dropdown', { 'is-active': isFocus })}>
