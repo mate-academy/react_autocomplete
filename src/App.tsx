@@ -14,7 +14,9 @@ function filterFunction(people: Person[], query: string): Person[] {
 }
 
 export const App: React.FC = () => {
-  const { name, born, died } = peopleFromServer[0];
+  // const { name, born, died } = peopleFromServer[0];
+
+  const [selected, setSelected] = useState<Person | null>(null);
   const [query, setQuery] = useState('');
   const [delayQuery, setDelayQuery] = useState(query);
   const [isFocus, setIsFocus] = useState(false);
@@ -36,7 +38,9 @@ export const App: React.FC = () => {
     <div className="container">
       <main className="section is-flex is-flex-direction-column">
         <h1 className="title" data-cy="title">
-          {`${name} (${born} - ${died})`}
+          {selected
+            ? `${selected.name} (${selected.born} - ${selected.died})`
+            : 'No matching suggestions'}
         </h1>
 
         <div className={classNames('dropdown', { 'is-active': isFocus })}>
@@ -62,8 +66,10 @@ export const App: React.FC = () => {
                   key={person.name}
                   className="dropdown-item"
                   data-cy="suggestion-item"
-                  // onClick={() => setQuery(person.name)}
-                  onMouseDown={() => setQuery(person.name)}
+                  onMouseDown={() => {
+                    setQuery(person.name);
+                    setSelected(person);
+                  }}
                 >
                   <p className="has-text-link">{person.name}</p>
                 </div>
