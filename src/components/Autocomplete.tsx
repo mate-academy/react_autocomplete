@@ -9,6 +9,8 @@ type Props = {
 };
 
 function filterFunction(people: Person[], query: string): Person[] {
+  // console.log('filter');
+
   const normalizedQuery = query.trim().toLowerCase();
 
   return people.filter(person =>
@@ -32,7 +34,9 @@ export const Autocomplete: React.FC<Props> = ({
 
   useEffect(() => {
     const timer = setTimeout(() => {
-      setDelayQuery(query.trim());
+      if (query === '' || query.trim() !== '') {
+        setDelayQuery(query.trim());
+      }
     }, delay);
 
     return () => clearTimeout(timer);
