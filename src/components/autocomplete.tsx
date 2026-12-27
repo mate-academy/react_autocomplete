@@ -62,7 +62,7 @@ export const Autocomplete = ({ people, onSelected, delay = 300 }: Props) => {
                 key={person.slug}
                 className="dropdown-item"
                 data-cy="suggestion-item"
-                onClick={() => handlePersonSelected(person)}
+                onMouseDown={() => handlePersonSelected(person)}
               >
                 <p className="has-text-link">{person.name}</p>
               </div>
