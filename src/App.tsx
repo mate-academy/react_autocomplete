@@ -51,7 +51,10 @@ export const App: React.FC = () => {
               className="input"
               data-cy="search-input"
               value={query}
-              onChange={e => setQuery(e.target.value)}
+              onChange={e => {
+                setQuery(e.target.value);
+                setSelected(null);
+              }}
               onBlur={() => setIsFocus(false)}
               onFocus={() => setIsFocus(true)}
             />
