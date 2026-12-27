@@ -16,7 +16,11 @@ export const Autocomplete = ({ people, onSelected, delay = 300 }: Props) => {
 
   useEffect(() => {
     const timerId = setTimeout(() => {
-      setAppliedQuery(query.trim());
+      const trimmedQuery = query.trim();
+
+      if (trimmedQuery || !query) {
+        setAppliedQuery(trimmedQuery);
+      }
     }, delay);
 
     return () => clearTimeout(timerId);
